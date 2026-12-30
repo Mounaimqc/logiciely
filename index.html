@@ -32,7 +32,24 @@
   <title>Super Commercial</title>
   <link rel="manifest" href="manifest.json">
   <!-- Required for mobile_scanner on web -->
-  <script src="https://unpkg.com/@zxing/library@0.19.1" type="application/javascript"></script>
+  <!-- Served with the app: the id tells mobile_scanner not to download it -->
+  <script id="mobile-scanner-barcode-reader" src="zxing/zxing.min.js" defer></script>
+  <script>
+    // Browsers open the camera in 640x480 by default, too blurry for the thin
+    // bars of an EAN-13. Ask for HD when the device can do it.
+    (function () {
+      var md = navigator.mediaDevices;
+      if (!md || !md.getUserMedia) return;
+      var original = md.getUserMedia.bind(md);
+      md.getUserMedia = function (c) {
+        if (!c || !c.video) return original(c);
+        var video = c.video === true ? {} : Object.assign({}, c.video);
+        video.width = video.width || { ideal: 1280 };
+        video.height = video.height || { ideal: 720 };
+        return original(Object.assign({}, c, { video: video }));
+      };
+    })();
+  </script>
   <style>
     body {
       margin: 0;
